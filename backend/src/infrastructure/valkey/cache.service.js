@@ -1,8 +1,8 @@
-import redis from "./redis.js";
+import valkey from "./valkey.js";
 
 export const getCache = async (key) => {
     try {
-        const data = await redis.get(key);
+        const data = await valkey.get(key);
 
         if (!data) {
             return null;
@@ -17,9 +17,7 @@ export const getCache = async (key) => {
 
 export const setCache = async (key, data, ttl = 300) => {
     try {
-        await redis.set(key, JSON.stringify(data), {
-            EX: ttl,
-        });
+        await valkey.set(key, JSON.stringify(data), "EX", ttl);
     } catch (error) {
         console.error("Redis SET error:", error);
     }
@@ -27,7 +25,7 @@ export const setCache = async (key, data, ttl = 300) => {
 
 export const deleteCache = async (key) => {
     try {
-        await redis.del(key);
+        await valkey.del(key);
     } catch (error) {
         console.error("Redis DELETE error:", error);
     }

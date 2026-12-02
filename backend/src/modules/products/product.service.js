@@ -4,7 +4,7 @@ import {
     getCache,
     setCache,
     deleteCache,
-} from "../../infrastructure/redis/cache.service.js";
+} from "../../infrastructure/valkey/cache.service.js";
 import {
     PRODUCT_CACHE_TTL,
     productCacheKey,

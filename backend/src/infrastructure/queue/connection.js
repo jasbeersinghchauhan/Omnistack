@@ -1,11 +1,11 @@
 import IORedis from "ioredis";
 
-const redisUrl = process.env.REDIS_URL;
+const rawUrl = process.env.VALKEY_URI || process.env.REDIS_URL;
 
-if (!redisUrl) {
-    throw new Error("REDIS_URL is not defined");
+if (!rawUrl) {
+    throw new Error("VALKEY_URL or REDIS_URL is not defined");
 }
 
-export const queueConnection = new IORedis(redisUrl, {
+export const queueConnection = new IORedis(rawUrl, {
     maxRetriesPerRequest: null,
 });

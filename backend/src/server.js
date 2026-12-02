@@ -1,14 +1,14 @@
 import app from "./app.js";
 import {
-    connectRedis,
-    disconnectRedis,
-} from "./infrastructure/redis/redis.js";
+    connectValkey,
+    disconnectValkey,
+} from "./infrastructure/valkey/valkey.js";
 
 const PORT = process.env.PORT || 3000;
 
 const startServer = async () => {
     try {
-        await connectRedis();
+        await connectValkey();
 
         const server = app.listen(PORT, () => {
             console.log(`Server running on ${PORT}`);
@@ -18,7 +18,7 @@ const startServer = async () => {
             console.log(`${signal} received. Shutting down...`);
 
             server.close(async () => {
-                await disconnectRedis();
+                await disconnectValkey();
                 process.exit(0);
             });
         };
