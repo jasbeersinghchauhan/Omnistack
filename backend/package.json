@@ -1,5 +1,5 @@
 {
-    "name": "omnistock-backend",
+    "name": "Quickfind",
     "version": "1.0.0",
     "description": "Production REST API for Omnistock",
     "main": "src/server.js",
@@ -17,8 +17,6 @@
     "license": "MIT",
     "type": "module",
     "dependencies": {
-        "@prisma/adapter-pg": "^7.9.1",
-        "@prisma/client": "^7.9.1",
         "bcrypt": "^6.0.0",
         "body-parser": "^2.3.0",
         "bullmq": "^6.3.1",
@@ -39,21 +37,17 @@
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",
-        "@prisma/config": "^7.9.1",
         "eslint": "^10.8.1",
         "eslint-config-prettier": "^10.1.8",
         "globals": "^17.9.0",
         "jest": "^30.4.2",
         "nodemon": "^3.1.14",
         "prettier": "^3.9.6",
-        "prisma": "^7.9.1",
         "supertest": "^7.2.2",
         "t": "^0.5.1",
         "tsx": "^4.23.12"
     },
     "allowScripts": {
-        "prisma@7.9.0": true,
-        "@prisma/engines@7.9.0": true,
         "bcrypt@6.0.0": true
     }
 }
