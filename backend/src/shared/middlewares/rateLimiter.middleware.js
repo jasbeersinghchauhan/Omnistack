@@ -7,6 +7,7 @@ const authRateLimiter = rateLimit({
         success: false,
         message: "Too many requests. Please try again later.",
     },
+    skip: () => process.env.NODE_ENV === "test",
 });
 
 export default authRateLimiter;

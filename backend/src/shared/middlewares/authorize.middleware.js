@@ -1,12 +1,10 @@
+import { AppError } from "../../utils/appError.js";
 import { hasPermission } from "../authorization/permissions.js";
 
 const authorize = (...requiredpermissions) => {
     return (req, res, next) => {
         if (!req.user) {
-            return res.status(401).json({
-                success: false,
-                message: "Authentication required",
-            });
+            return next(new AppError("Authentication required", 401));
         }
 
         const isAuthorized = requiredpermissions.some((permission) => {
@@ -14,10 +12,7 @@ const authorize = (...requiredpermissions) => {
         });
 
         if (!isAuthorized) {
-            return res.status(403).json({
-                success: false,
-                message: "You are not authorized to perform this action",
-            });
+            return next(new AppError("You are not authorized to perform this action", 403));
         }
         next();
     };

@@ -1,4 +1,5 @@
 import passport from "passport";
+import { AppError } from "../../utils/appError.js";
 
 const authenticate = (req, res, next) => {
     passport.authenticate("jwt", { session: false }, (err, user, info) => {
@@ -7,11 +8,7 @@ const authenticate = (req, res, next) => {
         }
 
         if (!user) {
-            return res.status(401).json({
-                success: false,
-                message: "Unauthorized",
-                info,
-            });
+            return next(new AppError("Unauthorized", 401));
         }
 
         req.user = user;
