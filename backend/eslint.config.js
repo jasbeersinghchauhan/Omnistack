@@ -9,12 +9,13 @@ export default [
     js.configs.recommended,
 
     {
-        files: ["**/*.js"],
+        files: ["**/*.js", "**/*.test.js"],
         languageOptions: {
             ecmaVersion: "latest",
             sourceType: "module",
             globals: {
                 ...globals.node,
+                ...globals.jest
             },
         },
 
