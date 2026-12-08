@@ -19,6 +19,6 @@ export const addProductCreatedJob = async (productId) => {
             },
             removeOnComplete: 100,
             removeOnFail: 100,
-        }
+        },
     );
 };

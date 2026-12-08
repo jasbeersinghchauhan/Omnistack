@@ -21,4 +21,4 @@ const query = async (sql, params = [], connection = null) => {
     return rows;
 };
 
-export default query;
+export { pool, query };
