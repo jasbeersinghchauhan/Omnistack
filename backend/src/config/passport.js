@@ -1,6 +1,6 @@
 import passport from "passport";
 import { Strategy as JwtStrategy, ExtractJwt } from "passport-jwt";
-import { prisma } from "./prisma.js";
+import { query } from "./db.js";
 
 const options = {
     jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -10,18 +10,17 @@ const options = {
 passport.use(
     new JwtStrategy(options, async (payload, done) => {
         try {
-            const user = await prisma.user.findUnique({
-                where: { user_id: payload.userId },
-                select: {
-                    user_id: true,
-                    first_name: true,
-                    last_name: true,
-                    email: true,
-                    role: true,
-                },
-            });
+            const rows = await query(
+                `SELECT user_id, first_name, last_name, email,  role, is_active, is_email_verified
+                 FROM users
+                 WHERE user_id = $1`,
+                [payload.userId],
+            );
 
-            if (!user) return done(null, false);
+            const user = rows[0];
+            if (!user || !user.is_active) {
+                return done(null, false);
+            }
 
             return done(null, user);
         } catch (error) {

@@ -1,17 +1,31 @@
 import { Router } from "express";
 
 import authRateLimiter from "../../shared/middlewares/rateLimiter.middleware.js";
+import {
+    register,
+    login,
+    refresh,
+    logout,
+    forgotPassword,
+    resetPassword,
+    validateResetToken,
+    verifyUserEmail,
+    resendVerification,
+} from "./auth.controller.js";
 
-import { registerValidator, loginValidator } from "../../shared/validators/auth.validator.js";
+const authRouter = Router();
 
-import validate from "../../shared/middlewares/validate.middleware.js";
+authRouter.post("/register", authRateLimiter, register);
+authRouter.post("/login", authRateLimiter, login);
+authRouter.post("/refresh", authRateLimiter, refresh);
+authRouter.post("/logout", logout);
 
-import { register, login } from "./auth.controller.js";
+authRouter.post("/forgot-password", authRateLimiter, forgotPassword);
+authRouter.post("/reset-password", authRateLimiter, resetPassword);
+authRouter.post("/validate-reset-token", authRateLimiter, validateResetToken);
 
-const router = Router();
+authRouter.get("/verify-email", authRateLimiter, verifyUserEmail);
+authRouter.post("/verify-email", authRateLimiter, verifyUserEmail);
+authRouter.post("/resend-verification", authRateLimiter, resendVerification);
 
-router.post("/register", authRateLimiter, registerValidator, validate, register);
-
-router.post("/login", authRateLimiter, loginValidator, validate, login);
-
-export default router;
+export default authRouter;

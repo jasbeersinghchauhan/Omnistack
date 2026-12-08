@@ -1,35 +1,137 @@
-import { body } from "express-validator";
+import { AppError } from "../../utils/appError.js";
 
-export const registerValidator = [
-    body("firstName")
-        .trim()
-        .notEmpty()
-        .withMessage("First name is required")
-        .isLength({ min: 2, max: 50 })
-        .withMessage("First name must be between 2 and 50 characters"),
+const individualValidators = {
+    firstName: /^[a-zA-Z]{2,30}$/,
+    lastName: /^(?=.{1,30}$)[a-zA-Z]+(?:[ '-][a-zA-Z]+)*$/,
+    email: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/,
+    phoneNumber: /^(?:\+91[-\s]?|0)?[6-9]\d{9}$/,
+    password: /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&#])[A-Za-z\d@$!%*?&#]{8,32}$/,
+};
 
-    body("lastName")
-        .trim()
-        .notEmpty()
-        .withMessage("Last name is required")
-        .isLength({ min: 2, max: 50 })
-        .withMessage("Last name must be between 2 and 50 characters"),
+const VALIDATION_ERROR = 400;
 
-    body("email").trim().normalizeEmail().isEmail().withMessage("Enter a valid email address"),
+const validateField = (value, validator, errorMessage, normalize = (v) => v.trim()) => {
+    if (typeof value !== "string") {
+        throw new AppError(errorMessage, VALIDATION_ERROR);
+    }
 
-    body("password")
-        .isLength({ min: 8 })
-        .withMessage("Password must contain at least 8 characters")
-        .matches(/[A-Z]/)
-        .withMessage("Password must contain one uppercase letter")
-        .matches(/[a-z]/)
-        .withMessage("Password must contain one lowercase letter")
-        .matches(/[0-9]/)
-        .withMessage("Password must contain one number"),
-];
+    const normalizedValue = normalize(value);
 
-export const loginValidator = [
-    body("email").trim().normalizeEmail().isEmail().withMessage("Enter a valid email"),
+    if (!validator.test(normalizedValue)) {
+        throw new AppError(errorMessage, VALIDATION_ERROR);
+    }
 
-    body("password").notEmpty().withMessage("Password is required"),
-];
+    return normalizedValue;
+};
+
+const validateFirstName = (firstName = null) => {
+    return validateField(
+        firstName,
+        individualValidators.firstName,
+        "First name must contain 2-30 alphabetic characters.",
+    );
+};
+
+const validateLastName = (lastName = null) => {
+    return validateField(
+        lastName,
+        individualValidators.lastName,
+        "Last name contains invalid characters or has an invalid format.",
+    );
+};
+
+const validateEmail = (email = null) => {
+    const normalizedEmail = validateField(
+        email,
+        individualValidators.email,
+        "Please provide a valid email address.",
+        (value) => value.trim().toLowerCase(),
+    );
+
+    const username = normalizedEmail.split("@")[0];
+    if (username.includes("..")) {
+        throw new AppError("Email address cannot contain consecutive dots.", VALIDATION_ERROR);
+    }
+
+    return normalizedEmail;
+};
+
+const validatePhoneNumber = (phoneNumber = null) => {
+    if (phoneNumber === null || phoneNumber === undefined || phoneNumber === "") {
+        return null;
+    }
+
+    const normalized = validateField(
+        phoneNumber,
+        individualValidators.phoneNumber,
+        "Please provide a valid Indian mobile number.",
+    );
+
+    // Normalize to 10-digit +91 format so it fits VARCHAR(16) consistently
+    const digitsOnly = normalized.replace(/\D/g, "").slice(-10);
+    return `+91${digitsOnly}`;
+};
+
+const validatePassword = (password = null) => {
+    return validateField(
+        password,
+        individualValidators.password,
+        "Password must contain 8-32 characters, including uppercase, lowercase, a number and a special character.",
+        (value) => value,
+    );
+};
+
+const validateSignUpFields = (userDetails = null) => {
+    if (userDetails === null || typeof userDetails !== "object" || Array.isArray(userDetails)) {
+        throw new AppError("Invalid signup payload.", VALIDATION_ERROR);
+    }
+
+    const firstName = validateFirstName(userDetails.firstName);
+    const lastName = validateLastName(userDetails.lastName);
+    const email = validateEmail(userDetails.email);
+    const phoneNumber = validatePhoneNumber(userDetails.phoneNumber);
+    const password = validatePassword(userDetails.password);
+
+    return { firstName, lastName, email, phoneNumber, password };
+};
+
+const validateSignInFields = (userLoginCredentials = null) => {
+    if (
+        userLoginCredentials === null ||
+        typeof userLoginCredentials !== "object" ||
+        Array.isArray(userLoginCredentials)
+    ) {
+        throw new AppError("Invalid signin payload.", VALIDATION_ERROR);
+    }
+
+    const email = validateEmail(userLoginCredentials.email);
+
+    if (
+        typeof userLoginCredentials.password !== "string" ||
+        userLoginCredentials.password.length === 0
+    ) {
+        throw new AppError("Password is required.", VALIDATION_ERROR);
+    }
+
+    return { email, password: userLoginCredentials.password };
+};
+
+const validateForgotPasswordFields = (email = null) => {
+    return validateEmail(email);
+};
+
+const validateResetPasswordFields = (token = null, newPassword = null) => {
+    if (typeof token !== "string" || token.trim().length === 0) {
+        throw new AppError("Reset token is required.", VALIDATION_ERROR);
+    }
+
+    const validatedPassword = validatePassword(newPassword);
+    return { token: token.trim(), newPassword: validatedPassword };
+};
+
+export {
+    validateSignUpFields,
+    validateSignInFields,
+    validateForgotPasswordFields,
+    validateResetPasswordFields,
+};
