@@ -1,125 +1,44 @@
-import { v7 as uuidv7 } from "uuid";
-
+import { validateUuid } from "../categories/category.validator.js";
+import { validateCreateProduct, validateUpdateProduct } from "./product.validator.js";
 import {
-    createProductService,
-    getProductsService,
-    getProductByIdService,
-    updateProductService,
-    deleteProductService,
+    listProducts,
+    getProductById,
+    createProduct,
+    updateProduct,
+    deleteProduct,
 } from "./product.service.js";
 
-export const createProduct = async (req, res) => {
-    try {
-        const product = await createProductService({
-            productId: uuidv7(),
-            ...req.body,
-        });
+export const getCatalogProducts = async (req, res) => {
+    const search = req.query.q?.toString() || "";
+    const categoryId = req.query.categoryId
+        ? validateUuid(req.query.categoryId.toString(), "categoryId")
+        : null;
 
-        return res.status(201).json({
-            success: true,
-            data: product,
-        });
-    } catch (error) {
-        console.error(error);
-
-        return res.status(500).json({
-            success: false,
-            message: error.message,
-        });
-    }
+    const products = await listProducts({ search, categoryId });
+    return res.status(200).json({ products });
 };
 
-export const getProducts = async (req, res) => {
-    try {
-        const products = await getProductsService();
-
-        res.status(200).json({
-            success: true,
-            count: products.length,
-            data: products,
-        });
-    } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to fetch products.",
-        });
-    }
+export const getCatalogProduct = async (req, res) => {
+    const productId = validateUuid(req.params.productId, "productId");
+    const product = await getProductById(productId);
+    return res.status(200).json({ product });
 };
 
-export const getProductById = async (req, res) => {
-    try {
-        const product = await getProductByIdService(req.params.id);
-
-        if (!product) {
-            return res.status(404).json({
-                success: false,
-                message: "Product not found.",
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data: product,
-        });
-    } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to fetch product.",
-        });
-    }
+export const addCatalogProduct = async (req, res) => {
+    const payload = validateCreateProduct(req.body);
+    const product = await createProduct(payload);
+    return res.status(201).json({ message: "Product added to centralized catalog", product });
 };
 
-export const updateProduct = async (req, res) => {
-    try {
-        const product = await updateProductService(req.params.id, req.body);
-
-        if (!product) {
-            return res.status(404).json({
-                success: false,
-                message: "Product not found.",
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            data: product,
-        });
-    } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to update product.",
-        });
-    }
+export const editCatalogProduct = async (req, res) => {
+    const productId = validateUuid(req.params.productId, "productId");
+    const payload = validateUpdateProduct(req.body);
+    const product = await updateProduct(productId, payload);
+    return res.status(200).json({ message: "Catalog product updated", product });
 };
 
-export const deleteProduct = async (req, res) => {
-    try {
-        const product = await deleteProductService(req.params.id);
-
-        if (!product) {
-            return res.status(404).json({
-                success: false,
-                message: "Product not found.",
-            });
-        }
-
-        res.status(200).json({
-            success: true,
-            message: "Product deleted successfully.",
-            data: product,
-        });
-    } catch (error) {
-        console.error(error);
-
-        res.status(500).json({
-            success: false,
-            message: "Failed to delete product.",
-        });
-    }
+export const removeCatalogProduct = async (req, res) => {
+    const productId = validateUuid(req.params.productId, "productId");
+    await deleteProduct(productId);
+    return res.status(200).json({ message: "Catalog product deleted" });
 };

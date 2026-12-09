@@ -1,25 +1,31 @@
 import { Router } from "express";
-import {
-    createProduct,
-    getProducts,
-    getProductById,
-    updateProduct,
-    deleteProduct,
-} from "./product.controller.js";
-
 import authenticate from "../../shared/middlewares/authenticate.middleware.js";
 import authorize from "../../shared/middlewares/authorize.middleware.js";
 import { PERMISSIONS } from "../../shared/authorization/permissions.js";
+import {
+    getCatalogProducts,
+    getCatalogProduct,
+    addCatalogProduct,
+    editCatalogProduct,
+    removeCatalogProduct,
+} from "./product.controller.js";
 
-const router = Router();
+const productRouter = Router();
 
-router.get("/", authenticate, authorize(PERMISSIONS.PRODUCT_READ), getProducts);
-router.get("/:id", authenticate, authorize(PERMISSIONS.PRODUCT_READ), getProductById);
+productRouter.get("/", getCatalogProducts);
+productRouter.get("/:productId", getCatalogProduct);
+productRouter.post("/", authenticate, authorize(PERMISSIONS.PRODUCT_CREATE), addCatalogProduct);
+productRouter.patch(
+    "/:productId",
+    authenticate,
+    authorize(PERMISSIONS.PRODUCT_UPDATE),
+    editCatalogProduct
+);
+productRouter.delete(
+    "/:productId",
+    authenticate,
+    authorize(PERMISSIONS.PRODUCT_DELETE),
+    removeCatalogProduct
+);
 
-router.post("/", authenticate, authorize(PERMISSIONS.PRODUCT_CREATE), createProduct);
-
-router.patch("/:id", authenticate, authorize(PERMISSIONS.PRODUCT_UPDATE), updateProduct);
-
-router.delete("/:id", authenticate, authorize(PERMISSIONS.PRODUCT_DELETE), deleteProduct);
-
-export default router;
+export default productRouter;
