@@ -8,22 +8,24 @@ export default function VerifyEmail() {
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token");
     const calledRef = useRef(false);
-    const [state, setState] = useState({ status: "loading", message: "Verifying your email..." });
+    const [asyncState, setAsyncState] = useState({
+        status: "loading",
+        message: "Verifying your email...",
+    });
 
     useEffect(() => {
-        if (calledRef.current) return;
+        if (!token || calledRef.current) return;
         calledRef.current = true;
-
-        if (!token) {
-            setState({ status: "error", message: "Missing verification token." });
-            return;
-        }
 
         authApi
             .verifyEmail(token)
-            .then((res) => setState({ status: "success", message: res.message }))
-            .catch((err) => setState({ status: "error", message: getErrorMessage(err) }));
+            .then((res) => setAsyncState({ status: "success", message: res.message }))
+            .catch((err) => setAsyncState({ status: "error", message: getErrorMessage(err) }));
     }, [token]);
+
+    const state = !token
+        ? { status: "error", message: "Missing verification token." }
+        : asyncState;
 
     return (
         <AuthLayout title="Email Verification">

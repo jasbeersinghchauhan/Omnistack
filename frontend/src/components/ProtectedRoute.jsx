@@ -1,6 +1,6 @@
 import { Navigate, Outlet, useLocation } from "react-router";
 import { Loader2 } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth.js";
 
 export default function ProtectedRoute({ allowedRoles }) {
     const { isAuthenticated, user, loading } = useAuth();

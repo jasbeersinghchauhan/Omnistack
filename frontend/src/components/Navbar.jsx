@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router";
 import { MapPin, Store, ShieldCheck, LogOut, Search } from "lucide-react";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth.js";
 
 export default function Navbar() {
     const { user, isAuthenticated, logout } = useAuth();
@@ -12,18 +12,18 @@ export default function Navbar() {
     };
 
     return (
-        <header className="border-b border-red-200 bg-white/95 backdrop-blur">
-            <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3.5">
+        <header className="sticky top-0 z-30 border-b border-red-200 bg-white/95 backdrop-blur">
+            <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3.5">
                 <Link to="/" className="flex items-center gap-2 text-lg font-bold text-red-700">
                     <span className="flex size-8 items-center justify-center rounded-lg bg-red-600 text-white">
                         <MapPin className="size-4" />
                     </span>
                     <span className="tracking-tight text-red-950">
-                        Omni<span className="text-red-600">Stock</span>
+                        Quick<span className="text-red-600">find</span>
                     </span>
                 </Link>
 
-                <nav className="flex items-center gap-4 text-sm font-medium">
+                <nav className="flex flex-wrap items-center gap-4 text-sm font-medium">
                     <Link
                         to="/discover"
                         className="flex items-center gap-1.5 text-red-800 transition hover:text-red-600"
@@ -32,13 +32,13 @@ export default function Navbar() {
                         <span>Discover Nearby</span>
                     </Link>
 
-                    {isAuthenticated && (user?.role === "seller" || user?.role === "admin") && (
+                    {isAuthenticated && (
                         <Link
                             to="/seller"
                             className="flex items-center gap-1.5 text-red-800 transition hover:text-red-600"
                         >
                             <Store className="size-4 text-red-600" />
-                            <span>Seller Hub</span>
+                            <span>{user?.role === "customer" ? "Open a Store" : "Seller Hub"}</span>
                         </Link>
                     )}
 

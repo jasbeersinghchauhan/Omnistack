@@ -2,7 +2,7 @@ import { useActionState, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 import { Loader2, Mail, Lock, AlertCircle, CheckCircle2 } from "lucide-react";
 import AuthLayout from "../components/AuthLayout";
-import { useAuth } from "../context/AuthContext";
+import { useAuth } from "../context/useAuth.js";
 import { authApi, getErrorMessage } from "../api/auth.api";
 
 export default function Login() {

@@ -9,17 +9,17 @@ export default function ResetPassword() {
     const navigate = useNavigate();
     const token = searchParams.get("token");
 
-    const [tokenState, setTokenState] = useState({ status: "checking", error: "" });
+    const [asyncTokenState, setAsyncTokenState] = useState({ status: "checking", error: "" });
 
     useEffect(() => {
-        if (!token) {
-            setTokenState({ status: "invalid", error: "Missing reset token." });
-            return;
-        }
+        if (!token) return;
+
         authApi
             .validateResetToken(token)
-            .then(() => setTokenState({ status: "valid", error: "" }))
-            .catch((err) => setTokenState({ status: "invalid", error: getErrorMessage(err) }));
+            .then(() => setAsyncTokenState({ status: "valid", error: "" }))
+            .catch((err) =>
+                setAsyncTokenState({ status: "invalid", error: getErrorMessage(err) })
+            );
     }, [token]);
 
     const [state, submitAction, isPending] = useActionState(
@@ -36,6 +36,10 @@ export default function ResetPassword() {
         { error: "" }
     );
 
+    const tokenState = !token
+        ? { status: "invalid", error: "Missing reset token." }
+        : asyncTokenState;
+
     if (tokenState.status === "checking") {
         return (
             <AuthLayout title="Validating link">
@@ -49,7 +53,9 @@ export default function ResetPassword() {
     if (tokenState.status === "invalid") {
         return (
             <AuthLayout title="Invalid Reset Link">
-                <p className="mb-6 text-center text-sm font-medium text-red-700">{tokenState.error}</p>
+                <p className="mb-6 text-center text-sm font-medium text-red-700">
+                    {tokenState.error}
+                </p>
                 <Link
                     to="/forgot-password"
                     className="block w-full rounded-lg bg-red-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-red-700"

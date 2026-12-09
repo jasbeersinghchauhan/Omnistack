@@ -7,17 +7,9 @@ import Register from "./pages/Register";
 import VerifyEmail from "./pages/VerifyEmail";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
-
-function PlaceholderView({ title, subtitle }) {
-  return (
-    <div className="mx-auto max-w-5xl px-4 py-12 text-red-950">
-      <div className="rounded-2xl border border-red-200 bg-white p-8 shadow-sm shadow-red-950/5">
-        <h1 className="text-2xl font-bold text-red-950">{title}</h1>
-        <p className="mt-2 text-sm text-red-700">{subtitle}</p>
-      </div>
-    </div>
-  );
-}
+import DiscoverPage from "./pages/DiscoverPage";
+import SellerDashboard from "./pages/SellerDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 
 export default function App() {
   return (
@@ -27,52 +19,34 @@ export default function App() {
           <Navbar />
           <Routes>
             <Route path="/" element={<Navigate to="/discover" replace />} />
-            <Route
-              path="/discover"
-              element={
-                <PlaceholderView
-                  title="Hyperlocal Product Discovery"
-                  subtitle="Piece 4 will wire PostGIS location search + Inventory Confidence Score ranking here."
-                />
-              }
-            />
+            <Route path="/discover" element={<DiscoverPage />} />
             <Route path="/login" element={<Login />} />
             <Route path="/register" element={<Register />} />
             <Route path="/verify-email" element={<VerifyEmail />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
 
-            <Route element={<ProtectedRoute allowedRoles={["seller", "admin"]} />}>
-              <Route
-                path="/seller"
-                element={
-                  <PlaceholderView
-                    title="Seller Store & Inventory Hub"
-                    subtitle="Piece 4 will wire store setup, open/closed presence, and stock management here."
-                  />
-                }
-              />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/seller" element={<SellerDashboard />} />
             </Route>
 
             <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-              <Route
-                path="/admin"
-                element={
-                  <PlaceholderView
-                    title="Admin Centralized Catalog"
-                    subtitle="Piece 4 will wire category/product management and seller catalog request approvals here."
-                  />
-                }
-              />
+              <Route path="/admin" element={<AdminDashboard />} />
             </Route>
 
             <Route
               path="/unauthorized"
               element={
-                <PlaceholderView
-                  title="403 — Access Denied"
-                  subtitle="Your role does not have permission to view this page."
-                />
+                <div className="mx-auto max-w-xl px-4 py-16 text-center">
+                  <div className="rounded-2xl border border-red-200 bg-white p-8">
+                    <h1 className="text-xl font-bold text-red-950">
+                      403 — Access Denied
+                    </h1>
+                    <p className="mt-2 text-sm text-red-700">
+                      Your account role does not have permission to view this page.
+                    </p>
+                  </div>
+                </div>
               }
             />
           </Routes>
