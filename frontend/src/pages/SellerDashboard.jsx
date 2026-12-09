@@ -131,7 +131,7 @@ export default function SellerDashboard() {
             setSeller((prev) => ({ ...prev, is_open: res.presence.is_open }));
             setBanner({
                 error: "",
-                success: `Store is now ${res.presence.is_open ? "OPEN" : "CLOSED"} to nearby customers.`,
+                success: `Store is now ${res.presence.is_open ? "OPEN" : "CLOSED"} to nearby shoppers.`,
             });
         } catch (err) {
             setBanner({ error: getErrorMessage(err), success: "" });
@@ -223,7 +223,7 @@ export default function SellerDashboard() {
     };
 
     const inputClass =
-        "w-full rounded-lg border border-red-200 bg-white px-3 py-2 text-sm text-red-950 placeholder-red-300 outline-none focus:border-red-600";
+        "w-full rounded-xl border border-red-200 bg-white px-3.5 py-2.5 text-sm text-red-950 placeholder-red-300 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15";
 
     if (loading) {
         return (
@@ -238,27 +238,27 @@ export default function SellerDashboard() {
             <main className="mx-auto max-w-xl px-4 py-10 text-red-950">
                 <div className="rounded-2xl border border-red-200 bg-white p-8 shadow-sm">
                     <div className="flex items-center gap-3">
-                        <div className="flex size-10 items-center justify-center rounded-xl bg-red-600 text-white">
+                        <div className="flex size-11 items-center justify-center rounded-xl bg-red-600 text-white">
                             <Store className="size-5" />
                         </div>
                         <div>
                             <h1 className="text-xl font-bold text-red-950">Register Your Physical Store</h1>
                             <p className="text-xs text-red-700">
-                                Starts with an initial 75% Seller Confidence Score
+                                Enter your shop location so nearby shoppers can discover your in-stock items.
                             </p>
                         </div>
                     </div>
 
                     {banner.error && (
-                        <p className="mt-4 rounded-lg bg-red-600 px-3.5 py-2.5 text-sm text-white">
+                        <p className="mt-4 rounded-xl bg-red-600 px-3.5 py-2.5 text-sm text-white">
                             {banner.error}
                         </p>
                     )}
 
                     <form onSubmit={handleOnboardSubmit} className="mt-6 space-y-4">
                         <div>
-                            <label className="mb-1 block text-xs font-semibold text-red-900">
-                                Store Name
+                            <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                Store Name *
                             </label>
                             <input
                                 required
@@ -273,8 +273,8 @@ export default function SellerDashboard() {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="mb-1 block text-xs font-semibold text-red-900">
-                                    10-Char DIGIPIN
+                                <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                    10-Character DIGIPIN *
                                 </label>
                                 <input
                                     required
@@ -291,8 +291,8 @@ export default function SellerDashboard() {
                                 />
                             </div>
                             <div>
-                                <label className="mb-1 block text-xs font-semibold text-red-900">
-                                    Landmark / Address
+                                <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                    Street / Area Landmark
                                 </label>
                                 <input
                                     value={onboardForm.addressText}
@@ -307,8 +307,8 @@ export default function SellerDashboard() {
 
                         <div className="grid grid-cols-2 gap-3">
                             <div>
-                                <label className="mb-1 block text-xs font-semibold text-red-900">
-                                    Latitude
+                                <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                    Latitude *
                                 </label>
                                 <input
                                     type="number"
@@ -322,8 +322,8 @@ export default function SellerDashboard() {
                                 />
                             </div>
                             <div>
-                                <label className="mb-1 block text-xs font-semibold text-red-900">
-                                    Longitude
+                                <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                    Longitude *
                                 </label>
                                 <input
                                     type="number"
@@ -338,22 +338,37 @@ export default function SellerDashboard() {
                             </div>
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={() => {
-                                navigator.geolocation?.getCurrentPosition((pos) => {
+                        <div className="flex flex-wrap gap-2">
+                            <button
+                                type="button"
+                                onClick={() => {
+                                    navigator.geolocation?.getCurrentPosition((pos) => {
+                                        setOnboardForm((prev) => ({
+                                            ...prev,
+                                            latitude: pos.coords.latitude.toFixed(6),
+                                            longitude: pos.coords.longitude.toFixed(6),
+                                        }));
+                                    });
+                                }}
+                                className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                            >
+                                <Crosshair className="size-3.5" />
+                                <span>Fill Current GPS</span>
+                            </button>
+                            <button
+                                type="button"
+                                onClick={() =>
                                     setOnboardForm((prev) => ({
                                         ...prev,
-                                        latitude: pos.coords.latitude.toFixed(6),
-                                        longitude: pos.coords.longitude.toFixed(6),
-                                    }));
-                                });
-                            }}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
-                        >
-                            <Crosshair className="size-3.5" />
-                            <span>Fill Current GPS Coordinates</span>
-                        </button>
+                                        latitude: "30.2686",
+                                        longitude: "77.9947",
+                                    }))
+                                }
+                                className="rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50"
+                            >
+                                Preset: GEHU Dehradun
+                            </button>
+                        </div>
 
                         <button
                             type="submit"
@@ -369,6 +384,7 @@ export default function SellerDashboard() {
 
     return (
         <main className="mx-auto max-w-6xl px-4 py-8 text-red-950">
+            {/* Store Header Card */}
             <section className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-red-200 bg-white p-6 shadow-sm">
                 <div>
                     <div className="flex items-center gap-2.5">
@@ -394,7 +410,7 @@ export default function SellerDashboard() {
                         }`}
                 >
                     <Power className="size-4" />
-                    <span>{seller.is_open ? "Store Open (Live)" : "Store Closed (Hidden)"}</span>
+                    <span>{seller.is_open ? "Store Open (Visible to Shoppers)" : "Store Closed (Hidden)"}</span>
                 </button>
             </section>
 
@@ -409,11 +425,12 @@ export default function SellerDashboard() {
                 </div>
             )}
 
+            {/* Tabs */}
             <div className="mt-6 flex gap-2 border-b border-red-200 pb-3">
                 <button
                     type="button"
                     onClick={() => setTab("inventory")}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${tab === "inventory"
+                    className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${tab === "inventory"
                             ? "bg-red-600 text-white"
                             : "bg-white text-red-800 hover:bg-red-100"
                         }`}
@@ -423,207 +440,237 @@ export default function SellerDashboard() {
                 <button
                     type="button"
                     onClick={() => setTab("requests")}
-                    className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${tab === "requests"
+                    className={`rounded-xl px-4 py-2 text-sm font-semibold transition ${tab === "requests"
                             ? "bg-red-600 text-white"
                             : "bg-white text-red-800 hover:bg-red-100"
                         }`}
                 >
-                    Request Catalog Item ({myRequests.length})
+                    Request Missing Catalog Item ({myRequests.length})
                 </button>
             </div>
 
             {tab === "inventory" ? (
                 <div className="mt-6 space-y-6">
+                    {/* Add Product From Approved Catalog */}
                     <form
                         onSubmit={handleAddInventory}
-                        className="grid gap-3 rounded-2xl border border-red-200 bg-white p-5 md:grid-cols-12"
+                        className="rounded-2xl border border-red-200 bg-white p-6"
                     >
-                        <div className="md:col-span-5">
-                            <label className="mb-1 block text-xs font-semibold text-red-900">
-                                Approved Catalog Product
-                            </label>
-                            <select
-                                required
-                                value={newItem.productId}
-                                onChange={(e) =>
-                                    setNewItem({ ...newItem, productId: e.target.value })
-                                }
-                                className={inputClass}
-                            >
-                                <option value="">Select product from catalog...</option>
-                                {catalogProducts.map((p) => (
-                                    <option key={p.product_id} value={p.product_id}>
-                                        {p.product_name} — {p.brand} ({p.category_name})
-                                    </option>
-                                ))}
-                            </select>
+                        <div className="mb-4 border-b border-red-100 pb-3">
+                            <h2 className="text-base font-bold text-red-950">
+                                Add a Product to Your Store Stock
+                            </h2>
+                            <p className="mt-0.5 text-xs text-red-700">
+                                Pick an approved product from the dropdown, then enter your store price and available units.
+                            </p>
                         </div>
 
-                        <div className="md:col-span-2">
-                            <label className="mb-1 block text-xs font-semibold text-red-900">
-                                Price (INR)
-                            </label>
-                            <input
-                                type="number"
-                                step="0.01"
-                                min="0"
-                                required
-                                value={newItem.price}
-                                onChange={(e) => setNewItem({ ...newItem, price: e.target.value })}
-                                placeholder="45.00"
-                                className={inputClass}
-                            />
-                        </div>
+                        <div className="grid gap-4 md:grid-cols-12">
+                            <div className="md:col-span-5">
+                                <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                    1. Select Approved Product *
+                                </label>
+                                <select
+                                    required
+                                    value={newItem.productId}
+                                    onChange={(e) =>
+                                        setNewItem({ ...newItem, productId: e.target.value })
+                                    }
+                                    className={inputClass}
+                                >
+                                    <option value="">Choose from shared catalog...</option>
+                                    {catalogProducts.map((p) => (
+                                        <option key={p.product_id} value={p.product_id}>
+                                            {p.product_name} — {p.brand} ({p.category_name})
+                                        </option>
+                                    ))}
+                                </select>
+                            </div>
 
-                        <div className="md:col-span-2">
-                            <label className="mb-1 block text-xs font-semibold text-red-900">
-                                Stock Qty
-                            </label>
-                            <input
-                                type="number"
-                                min="0"
-                                required
-                                value={newItem.stockQuantity}
-                                onChange={(e) =>
-                                    setNewItem({ ...newItem, stockQuantity: e.target.value })
-                                }
-                                placeholder="20"
-                                className={inputClass}
-                            />
-                        </div>
+                            <div className="md:col-span-2">
+                                <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                    2. Selling Price (INR) *
+                                </label>
+                                <input
+                                    type="number"
+                                    step="0.01"
+                                    min="0"
+                                    required
+                                    value={newItem.price}
+                                    onChange={(e) =>
+                                        setNewItem({ ...newItem, price: e.target.value })
+                                    }
+                                    placeholder="e.g., 65"
+                                    className={inputClass}
+                                />
+                            </div>
 
-                        <div className="flex items-end md:col-span-3">
-                            <button
-                                type="submit"
-                                className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-700"
-                            >
-                                <Plus className="size-4" />
-                                <span>Add to Store</span>
-                            </button>
+                            <div className="md:col-span-2">
+                                <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                    3. Available Units *
+                                </label>
+                                <input
+                                    type="number"
+                                    min="0"
+                                    required
+                                    value={newItem.stockQuantity}
+                                    onChange={(e) =>
+                                        setNewItem({ ...newItem, stockQuantity: e.target.value })
+                                    }
+                                    placeholder="e.g., 20"
+                                    className={inputClass}
+                                />
+                            </div>
+
+                            <div className="flex items-end md:col-span-3">
+                                <button
+                                    type="submit"
+                                    className="flex w-full items-center justify-center gap-1.5 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-red-700"
+                                >
+                                    <Plus className="size-4" />
+                                    <span>Add to Store</span>
+                                </button>
+                            </div>
                         </div>
                     </form>
 
-                    <div className="overflow-x-auto rounded-2xl border border-red-200 bg-white">
-                        <table className="w-full text-left text-sm">
-                            <thead className="border-b border-red-200 bg-red-50 text-xs font-bold text-red-900 uppercase">
-                                <tr>
-                                    <th className="px-4 py-3">Product</th>
-                                    <th className="px-4 py-3">Half-Life</th>
-                                    <th className="px-4 py-3">Price (INR)</th>
-                                    <th className="px-4 py-3">Qty</th>
-                                    <th className="px-4 py-3">Current ICS</th>
-                                    <th className="px-4 py-3 text-right">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody className="divide-y divide-red-100">
-                                {inventory.length === 0 ? (
+                    {/* Existing Store Inventory Table */}
+                    <div className="rounded-2xl border border-red-200 bg-white">
+                        <div className="border-b border-red-100 px-5 py-3.5">
+                            <h3 className="text-sm font-bold text-red-950">
+                                Your Current Store Stock ({inventory.length})
+                            </h3>
+                            <p className="mt-0.5 text-xs text-red-700">
+                                Update quantities or click <strong>Verify</strong> to confirm your stock count is still accurate and keep your confidence score high.
+                            </p>
+                        </div>
+                        <div className="overflow-x-auto">
+                            <table className="w-full text-left text-sm">
+                                <thead className="border-b border-red-200 bg-red-50 text-xs font-bold text-red-900 uppercase">
                                     <tr>
-                                        <td
-                                            colSpan={6}
-                                            className="px-4 py-8 text-center text-sm text-red-700"
-                                        >
-                                            No inventory listed yet. Add an approved product above.
-                                        </td>
+                                        <th className="px-5 py-3">Product</th>
+                                        <th className="px-5 py-3">Freshness Half-Life</th>
+                                        <th className="px-5 py-3">Price (INR)</th>
+                                        <th className="px-5 py-3">Quantity</th>
+                                        <th className="px-5 py-3">Confidence Score</th>
+                                        <th className="px-5 py-3 text-right">Actions</th>
                                     </tr>
-                                ) : (
-                                    inventory.map((item) => {
-                                        const draft = edits[item.seller_product_id] || {
-                                            price: item.price,
-                                            stockQuantity: item.stock_quantity,
-                                        };
-                                        return (
-                                            <tr key={item.seller_product_id}>
-                                                <td className="px-4 py-3">
-                                                    <p className="font-bold text-red-950">
-                                                        {item.product_name}
-                                                    </p>
-                                                    <p className="text-xs text-red-600">
-                                                        {item.brand} · {item.category_name}
-                                                    </p>
-                                                </td>
-                                                <td className="px-4 py-3 text-xs font-medium text-red-800">
-                                                    {item.decay_half_life_hours}h
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    <input
-                                                        type="number"
-                                                        step="0.01"
-                                                        value={draft.price}
-                                                        onChange={(e) =>
-                                                            setEdits({
-                                                                ...edits,
-                                                                [item.seller_product_id]: {
-                                                                    ...draft,
-                                                                    price: e.target.value,
-                                                                },
-                                                            })
-                                                        }
-                                                        className="w-24 rounded-lg border border-red-200 px-2.5 py-1 text-sm"
-                                                    />
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    <input
-                                                        type="number"
-                                                        min="0"
-                                                        value={draft.stockQuantity}
-                                                        onChange={(e) =>
-                                                            setEdits({
-                                                                ...edits,
-                                                                [item.seller_product_id]: {
-                                                                    ...draft,
-                                                                    stockQuantity: e.target.value,
-                                                                },
-                                                            })
-                                                        }
-                                                        className="w-20 rounded-lg border border-red-200 px-2.5 py-1 text-sm"
-                                                    />
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    <IcsBadge
-                                                        score={item.inventory_confidence_score}
-                                                        compact
-                                                    />
-                                                </td>
-                                                <td className="px-4 py-3">
-                                                    <div className="flex items-center justify-end gap-1.5">
-                                                        <button
-                                                            type="button"
-                                                            onClick={() =>
-                                                                handleSaveRow(item.seller_product_id)
+                                </thead>
+                                <tbody className="divide-y divide-red-100">
+                                    {inventory.length === 0 ? (
+                                        <tr>
+                                            <td
+                                                colSpan={6}
+                                                className="px-5 py-8 text-center text-xs text-red-700"
+                                            >
+                                                Your store has no listed products yet. Add an approved product using the form above.
+                                            </td>
+                                        </tr>
+                                    ) : (
+                                        inventory.map((item) => {
+                                            const draft = edits[item.seller_product_id] || {
+                                                price: item.price,
+                                                stockQuantity: item.stock_quantity,
+                                            };
+                                            return (
+                                                <tr key={item.seller_product_id}>
+                                                    <td className="px-5 py-3">
+                                                        <p className="font-bold text-red-950">
+                                                            {item.product_name}
+                                                        </p>
+                                                        <p className="text-xs text-red-600">
+                                                            {item.brand} · {item.category_name}
+                                                        </p>
+                                                    </td>
+                                                    <td className="px-5 py-3 text-xs font-medium text-red-800">
+                                                        {item.decay_half_life_hours} hours
+                                                    </td>
+                                                    <td className="px-5 py-3">
+                                                        <input
+                                                            type="number"
+                                                            step="0.01"
+                                                            value={draft.price}
+                                                            onChange={(e) =>
+                                                                setEdits({
+                                                                    ...edits,
+                                                                    [item.seller_product_id]: {
+                                                                        ...draft,
+                                                                        price: e.target.value,
+                                                                    },
+                                                                })
                                                             }
-                                                            className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
-                                                        >
-                                                            Save
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            title="Confirm stock is still accurate"
-                                                            onClick={() =>
-                                                                handleConfirmFresh(
-                                                                    item.seller_product_id
-                                                                )
+                                                            className="w-24 rounded-lg border border-red-200 px-2.5 py-1 text-sm"
+                                                        />
+                                                    </td>
+                                                    <td className="px-5 py-3">
+                                                        <input
+                                                            type="number"
+                                                            min="0"
+                                                            value={draft.stockQuantity}
+                                                            onChange={(e) =>
+                                                                setEdits({
+                                                                    ...edits,
+                                                                    [item.seller_product_id]: {
+                                                                        ...draft,
+                                                                        stockQuantity:
+                                                                            e.target.value,
+                                                                    },
+                                                                })
                                                             }
-                                                            className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
-                                                        >
-                                                            <RefreshCw className="size-3" />
-                                                            <span>Verify</span>
-                                                        </button>
-                                                        <button
-                                                            type="button"
-                                                            title="View PostgreSQL audit trail"
-                                                            onClick={() => handleViewHistory(item)}
-                                                            className="rounded-lg border border-red-200 p-1.5 text-red-700 hover:bg-red-50"
-                                                        >
-                                                            <History className="size-3.5" />
-                                                        </button>
-                                                    </div>
-                                                </td>
-                                            </tr>
-                                        );
-                                    })
-                                )}
-                            </tbody>
-                        </table>
+                                                            className="w-20 rounded-lg border border-red-200 px-2.5 py-1 text-sm"
+                                                        />
+                                                    </td>
+                                                    <td className="px-5 py-3">
+                                                        <IcsBadge
+                                                            score={item.inventory_confidence_score}
+                                                            compact
+                                                        />
+                                                    </td>
+                                                    <td className="px-5 py-3">
+                                                        <div className="flex items-center justify-end gap-1.5">
+                                                            <button
+                                                                type="button"
+                                                                onClick={() =>
+                                                                    handleSaveRow(
+                                                                        item.seller_product_id
+                                                                    )
+                                                                }
+                                                                className="rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-red-700"
+                                                            >
+                                                                Save
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                title="Confirm stock is still accurate"
+                                                                onClick={() =>
+                                                                    handleConfirmFresh(
+                                                                        item.seller_product_id
+                                                                    )
+                                                                }
+                                                                className="inline-flex items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-semibold text-red-700 hover:bg-red-100"
+                                                            >
+                                                                <RefreshCw className="size-3" />
+                                                                <span>Verify</span>
+                                                            </button>
+                                                            <button
+                                                                type="button"
+                                                                title="View stock & price change history"
+                                                                onClick={() =>
+                                                                    handleViewHistory(item)
+                                                                }
+                                                                className="rounded-lg border border-red-200 p-1.5 text-red-700 hover:bg-red-50"
+                                                            >
+                                                                <History className="size-3.5" />
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                </tr>
+                                            );
+                                        })
+                                    )}
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             ) : (
@@ -632,80 +679,117 @@ export default function SellerDashboard() {
                         onSubmit={handleCatalogRequestSubmit}
                         className="space-y-4 rounded-2xl border border-red-200 bg-white p-6 md:col-span-6"
                     >
-                        <h2 className="text-base font-bold text-red-950">
-                            Request New Centralized Catalog Entry
-                        </h2>
+                        <div className="border-b border-red-100 pb-3">
+                            <h2 className="text-base font-bold text-red-950">
+                                Request a New Shared Catalog Entry
+                            </h2>
+                            <p className="mt-0.5 text-xs text-red-700">
+                                Cannot find an item in the dropdown? Submit it for Admin review.
+                            </p>
+                        </div>
+
                         <div className="flex gap-2">
-                            {["product", "category"].map((type) => (
+                            {[
+                                { id: "product", label: "Request New Product" },
+                                { id: "category", label: "Request New Category" },
+                            ].map((opt) => (
                                 <button
-                                    key={type}
+                                    key={opt.id}
                                     type="button"
-                                    onClick={() => setReqType(type)}
-                                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize ${reqType === type
+                                    onClick={() => setReqType(opt.id)}
+                                    className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${reqType === opt.id
                                             ? "border-red-600 bg-red-600 text-white"
                                             : "border-red-200 bg-white text-red-800"
                                         }`}
                                 >
-                                    New {type}
+                                    {opt.label}
                                 </button>
                             ))}
                         </div>
 
                         {reqType === "category" ? (
-                            <input
-                                required
-                                value={reqForm.proposedCategoryName}
-                                onChange={(e) =>
-                                    setReqForm({ ...reqForm, proposedCategoryName: e.target.value })
-                                }
-                                placeholder="Proposed category name (e.g., Organic Spices)"
-                                className={inputClass}
-                            />
+                            <div>
+                                <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                    Proposed Category Name *
+                                </label>
+                                <input
+                                    required
+                                    value={reqForm.proposedCategoryName}
+                                    onChange={(e) =>
+                                        setReqForm({
+                                            ...reqForm,
+                                            proposedCategoryName: e.target.value,
+                                        })
+                                    }
+                                    placeholder="e.g., Organic Spices"
+                                    className={inputClass}
+                                />
+                            </div>
                         ) : (
                             <>
-                                <select
-                                    required
-                                    value={reqForm.categoryId}
-                                    onChange={(e) =>
-                                        setReqForm({ ...reqForm, categoryId: e.target.value })
-                                    }
-                                    className={inputClass}
-                                >
-                                    <option value="">Select existing category...</option>
-                                    {categories.map((c) => (
-                                        <option key={c.category_id} value={c.category_id}>
-                                            {c.category_name}
-                                        </option>
-                                    ))}
-                                </select>
-                                <input
-                                    required
-                                    value={reqForm.productName}
-                                    onChange={(e) =>
-                                        setReqForm({ ...reqForm, productName: e.target.value })
-                                    }
-                                    placeholder="Standardized product name"
-                                    className={inputClass}
-                                />
-                                <input
-                                    required
-                                    value={reqForm.brand}
-                                    onChange={(e) =>
-                                        setReqForm({ ...reqForm, brand: e.target.value })
-                                    }
-                                    placeholder="Brand name"
-                                    className={inputClass}
-                                />
-                                <textarea
-                                    required
-                                    rows={3}
-                                    value={reqForm.description}
-                                    onChange={(e) =>
-                                        setReqForm({ ...reqForm, description: e.target.value })
-                                    }
-                                    placeholder="Product description & unit size"
-                                    className={inputClass}
-                                />
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                        Category *
+                                    </label>
+                                    <select
+                                        required
+                                        value={reqForm.categoryId}
+                                        onChange={(e) =>
+                                            setReqForm({ ...reqForm, categoryId: e.target.value })
+                                        }
+                                        className={inputClass}
+                                    >
+                                        <option value="">Choose an existing category...</option>
+                                        {categories.map((c) => (
+                                            <option key={c.category_id} value={c.category_id}>
+                                                {c.category_name}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </div>
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                        Product Name *
+                                    </label>
+                                    <input
+                                        required
+                                        value={reqForm.productName}
+                                        onChange={(e) =>
+                                            setReqForm({ ...reqForm, productName: e.target.value })
+                                        }
+                                        placeholder="e.g., Tata Salt 1kg"
+                                        className={inputClass}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                        Brand *
+                                    </label>
+                                    <input
+                                        required
+                                        value={reqForm.brand}
+                                        onChange={(e) =>
+                                            setReqForm({ ...reqForm, brand: e.target.value })
+                                        }
+                                        placeholder="e.g., Tata"
+                                        className={inputClass}
+                                    />
+                                </div>
+                                <div>
+                                    <label className="mb-1.5 block text-xs font-semibold text-red-900">
+                                        Description & Pack Size *
+                                    </label>
+                                    <textarea
+                                        required
+                                        rows={3}
+                                        value={reqForm.description}
+                                        onChange={(e) =>
+                                            setReqForm({ ...reqForm, description: e.target.value })
+                                        }
+                                        placeholder="e.g., Iodized vacuum-evaporated salt, 1kg pack"
+                                        className={inputClass}
+                                    />
+                                </div>
                             </>
                         )}
 
@@ -714,14 +798,16 @@ export default function SellerDashboard() {
                             className="inline-flex items-center gap-1.5 rounded-xl bg-red-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-red-700"
                         >
                             <Send className="size-4" />
-                            <span>Submit to Admin</span>
+                            <span>Submit Request to Admin</span>
                         </button>
                     </form>
 
                     <div className="space-y-3 rounded-2xl border border-red-200 bg-white p-6 md:col-span-6">
                         <h2 className="text-base font-bold text-red-950">My Submitted Requests</h2>
                         {myRequests.length === 0 ? (
-                            <p className="text-sm text-red-700">No requests submitted yet.</p>
+                            <p className="text-xs text-red-700">
+                                You haven&apos;t submitted any catalog requests yet.
+                            </p>
                         ) : (
                             myRequests.map((r) => (
                                 <div
@@ -754,12 +840,13 @@ export default function SellerDashboard() {
                 </div>
             )}
 
+            {/* Stock & Price Change History Modal */}
             {auditModal.open && (
                 <div className="fixed inset-0 z-50 flex items-center justify-center bg-red-950/50 p-4">
                     <div className="max-h-[80vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-red-200 bg-white p-6">
                         <div className="flex items-center justify-between border-b border-red-100 pb-3">
                             <h3 className="font-bold text-red-950">
-                                Audit History · {auditModal.productName}
+                                Stock & Price History · {auditModal.productName}
                             </h3>
                             <button
                                 onClick={() => setAuditModal({ open: false, productName: "", rows: [] })}
@@ -770,7 +857,7 @@ export default function SellerDashboard() {
                         </div>
                         <div className="mt-4 space-y-2.5 text-xs">
                             {auditModal.rows.length === 0 ? (
-                                <p className="text-red-700">No modifications recorded yet.</p>
+                                <p className="text-red-700">No changes recorded yet.</p>
                             ) : (
                                 auditModal.rows.map((row) => (
                                     <div
@@ -782,7 +869,7 @@ export default function SellerDashboard() {
                                                 <CheckCircle2 className="size-3.5 text-red-600" />
                                                 {row.first_name
                                                     ? `${row.first_name} ${row.last_name}`
-                                                    : "System"}
+                                                    : "Store Owner"}
                                             </span>
                                             <span>{new Date(row.recorded_at).toLocaleString()}</span>
                                         </div>

@@ -99,7 +99,7 @@ export default function DiscoverPage() {
                 <div className="flex flex-col justify-between gap-4 md:flex-row md:items-center">
                     <div>
                         <span className="inline-block rounded-full border border-red-200 bg-red-50 px-3 py-0.5 text-xs font-semibold text-red-700">
-                            Hyperlocal Physical Inventory · PostGIS + ICS Ranking
+                            Hyperlocal Store Discovery · Live Stock & Confidence Ranking
                         </span>
                         <h1 className="mt-2 text-2xl font-bold tracking-tight text-red-950">
                             Find verified local stock before you step out
@@ -151,7 +151,7 @@ export default function DiscoverPage() {
                             type="text"
                             value={qInput}
                             onChange={(e) => setQInput(e.target.value)}
-                            placeholder="Search product, brand, or category (e.g. Milk, Notebook, Tomato)..."
+                            placeholder="Search product, brand, or category (e.g., Milk, Notebook, Tomato)..."
                             className="w-full rounded-xl border border-red-200 bg-white py-2.5 pr-3 pl-10 text-sm text-red-950 placeholder-red-300 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15"
                         />
                     </div>
@@ -182,11 +182,11 @@ export default function DiscoverPage() {
                             }}
                             className="w-full rounded-xl border border-red-200 bg-white px-3 py-2.5 text-sm text-red-950 outline-none focus:border-red-600"
                         >
-                            <option value="ics">Rank: Highest ICS</option>
+                            <option value="ics">Sort: Highest Confidence</option>
                             <option value="distance" disabled={coords.lat === null}>
-                                Rank: Nearest Store
+                                Sort: Nearest Store
                             </option>
-                            <option value="price_asc">Rank: Lowest Price</option>
+                            <option value="price_asc">Sort: Lowest Price</option>
                         </select>
                     </div>
 
@@ -255,11 +255,11 @@ export default function DiscoverPage() {
 
             <div className="mt-6 mb-3 flex items-center justify-between text-xs font-medium text-red-800">
                 <span>
-                    Showing <strong>{results.length}</strong> eligible listings (Qty &gt; 0 and ICS ≥ 25)
+                    Showing <strong>{results.length}</strong> verified in-stock listings (out-of-stock or low-confidence items below 25% are hidden)
                 </span>
                 {coords.lat !== null && (
                     <span>
-                        Center: {coords.label} ({coords.lat}, {coords.lng})
+                        Area: {coords.label}
                     </span>
                 )}
             </div>
@@ -273,7 +273,7 @@ export default function DiscoverPage() {
                     <PackageSearch className="mx-auto size-10 text-red-400" />
                     <h2 className="mt-3 text-lg font-bold text-red-950">No matching local stock found</h2>
                     <p className="mt-1 text-sm text-red-700">
-                        Try expanding your search radius, clearing filters, or adding stock from the Seller Hub.
+                        Try expanding your search distance, selecting All Categories, or adding stock from Open a Store / Seller Hub.
                     </p>
                 </div>
             ) : (
