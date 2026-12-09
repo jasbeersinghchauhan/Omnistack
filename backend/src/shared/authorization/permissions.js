@@ -9,6 +9,10 @@ export const PERMISSIONS = Object.freeze({
     PRODUCT_UPDATE: "product:update",
     PRODUCT_DELETE: "product:delete",
 
+    CATALOG_REQUEST_READ: "catalog_request:read",
+    CATALOG_REQUEST_CREATE: "catalog_request:create",
+    CATALOG_REQUEST_REVIEW: "catalog_request:review",
+
     SELLER_READ: "seller:read",
     SELLER_CREATE: "seller:create",
     SELLER_UPDATE: "seller:update",
@@ -41,7 +45,10 @@ export const ROLE_PERMISSIONS = Object.freeze({
     seller: new Set([
         PERMISSIONS.CATEGORY_READ,
         PERMISSIONS.PRODUCT_READ,
+        PERMISSIONS.CATALOG_REQUEST_READ,
+        PERMISSIONS.CATALOG_REQUEST_CREATE,
         PERMISSIONS.SELLER_READ,
+        PERMISSIONS.SELLER_CREATE,
         PERMISSIONS.SELLER_UPDATE,
         PERMISSIONS.SELLER_PRODUCT_READ,
         PERMISSIONS.SELLER_PRODUCT_CREATE,
