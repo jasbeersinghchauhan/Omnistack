@@ -1,6 +1,6 @@
 import IORedis from "ioredis";
 
-const rawUrl = process.env.VALKEY_URI || process.env.REDIS_URL;
+const rawUrl = process.env.VALKEY_STR;
 
 if (!rawUrl) {
     throw new Error("VALKEY_URL or REDIS_URL is not defined");
