@@ -1,17 +1,30 @@
 import nodemailer from "nodemailer";
 import Transport from "nodemailer-brevo-transport";
 
-export const transporter = nodemailer.createTransport(
-    new Transport({ apiKey: process.env.BREVO_API_KEY })
-);
+let cachedTransporter = null;
+
+const getBrevoTransporter = () => {
+    if (!process.env.EMAIL_USER || !process.env.BREVO_API_KEY) {
+        return null;
+    }
+    if (!cachedTransporter) {
+        cachedTransporter = nodemailer.createTransport(
+            new Transport({ apiKey: process.env.BREVO_API_KEY })
+        );
+    }
+    return cachedTransporter;
+};
 
 export async function sendVerificationEmail(to, username, verificationUrl) {
-    if (!process.env.EMAIL_USER || !process.env.BREVO_API_KEY) {
-        throw new Error("Email configuration missing");
-    }
-
     if (!to || !verificationUrl) {
         throw new Error("Invalid email parameters");
+    }
+
+    const transporter = getBrevoTransporter();
+    if (!transporter) {
+        console.log(`\n[DEV EMAIL FALLBACK] Verify account for ${username} (${to}):`);
+        console.log(`${verificationUrl}\n`);
+        return { messageId: "dev-fallback" };
     }
 
     try {
@@ -21,13 +34,12 @@ export async function sendVerificationEmail(to, username, verificationUrl) {
             subject: "Verify your Quickfind Account",
             text: `Hello ${username}, verify your email: ${verificationUrl}`,
             html: `
-                <div style="background:#f9f9f9; padding:20px 0; font-family:Arial, Helvetica, sans-serif; color:#333;">
-                    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background:#ffffff;">
+                <div style="background:#fef2f2; padding:20px 0; font-family:Arial, Helvetica, sans-serif; color:#450a0a;">
+                    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background:#ffffff; border:1px solid #fecaca; border-radius:8px;">
                         <tr>
                         <td style="padding:30px; text-align:center;">
-                            
-                            <h2 style="margin:0 0 15px; color:#1a1a1a;">
-                            Verify your email
+                            <h2 style="margin:0 0 15px; color:#450a0a;">
+                            Verify your Quickfind email
                             </h2>
 
                             <p style="font-size:15px; line-height:1.5; margin:0 0 20px;">
@@ -36,16 +48,15 @@ export async function sendVerificationEmail(to, username, verificationUrl) {
                             </p>
 
                             <a href="${verificationUrl}"
-                            style="display:inline-block; padding:12px 24px; background:#007bff; color:#ffffff; text-decoration:none; font-weight:bold; border-radius:4px;">
+                            style="display:inline-block; padding:12px 24px; background:#dc2626; color:#ffffff; text-decoration:none; font-weight:bold; border-radius:6px;">
                             Verify Email
                             </a>
 
-                                <hr>
+                            <hr style="border:none; border-top:1px solid #fee2e2; margin:24px 0;">
 
-                            <p style="font-size:12px; color:#888; margin:0;">
+                            <p style="font-size:12px; color:#991b1b; margin:0;">
                             This is an automated message. Please do not reply.
                             </p>
-
                         </td>
                         </tr>
                     </table>
@@ -62,30 +73,33 @@ export async function sendVerificationEmail(to, username, verificationUrl) {
 }
 
 export async function sendPasswordResetEmail(to, resetUrl) {
-    if (!process.env.EMAIL_USER || !process.env.BREVO_API_KEY) {
-        throw new Error("Email configuration missing");
-    }
-
     if (!to || !resetUrl) {
         throw new Error("Invalid email parameters");
     }
 
+    const transporter = getBrevoTransporter();
+    if (!transporter) {
+        console.log(`\n[DEV EMAIL FALLBACK] Password reset for ${to}:`);
+        console.log(`${resetUrl}\n`);
+        return { messageId: "dev-fallback" };
+    }
+
     try {
         const info = await transporter.sendMail({
-            from: `"Varta" <${process.env.EMAIL_USER}>`,
+            from: `"Quickfind" <${process.env.EMAIL_USER}>`,
             to,
             subject: "Reset your Quickfind Password",
             text: `Click the following link to reset your password: ${resetUrl}`,
             html: `
-                <div style="background:#f9f9f9; padding:20px 0; font-family:Arial, Helvetica, sans-serif; color:#333;">
-                    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background:#ffffff;">
+                <div style="background:#fef2f2; padding:20px 0; font-family:Arial, Helvetica, sans-serif; color:#450a0a;">
+                    <table role="presentation" align="center" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px; background:#ffffff; border:1px solid #fecaca; border-radius:8px;">
                         <tr>
                         <td style="padding:30px; text-align:center;">
-                            <h2 style="margin:0 0 15px; color:#1a1a1a;">Password Reset Request</h2>
+                            <h2 style="margin:0 0 15px; color:#450a0a;">Password Reset Request</h2>
                             <p style="font-size:15px; line-height:1.5; margin:0 0 20px;">
-                                We received a request to reset your password. Click the button below to choose a new one.
+                                We received a request to reset your Quickfind password. Click the button below to choose a new one.
                             </p>
-                            <a href="${resetUrl}" style="display:inline-block; padding:12px 24px; background:#007bff; color:#ffffff; text-decoration:none; font-weight:bold; border-radius:4px;">
+                            <a href="${resetUrl}" style="display:inline-block; padding:12px 24px; background:#dc2626; color:#ffffff; text-decoration:none; font-weight:bold; border-radius:6px;">
                                 Reset Password
                             </a>
                         </td>
