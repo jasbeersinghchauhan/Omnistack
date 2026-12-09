@@ -1,11 +1,27 @@
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api/v1";
+const API_ORIGIN = (import.meta.env.VITE_API_URL || "http://localhost:3000")
+    .replace(/\/api\/v\d+\/?$/i, "")
+    .replace(/\/+$/, "");
 
 export const api = axios.create({
-    baseURL: API_URL,
+    baseURL: API_ORIGIN,
     headers: { "Content-Type": "application/json" },
 });
+
+export const apiVersion = (version) => {
+    const prefix = `/api/${version}`;
+    return {
+        get: (url, config) => api.get(`${prefix}${url}`, config),
+        post: (url, data, config) => api.post(`${prefix}${url}`, data, config),
+        put: (url, data, config) => api.put(`${prefix}${url}`, data, config),
+        patch: (url, data, config) => api.patch(`${prefix}${url}`, data, config),
+        delete: (url, config) => api.delete(`${prefix}${url}`, config),
+    };
+};
+
+export const apiV1 = apiVersion("v1");
+export const apiV2 = apiVersion("v2");
 
 let inMemoryAccessToken = null;
 
@@ -43,8 +59,8 @@ export const refreshSessionOnce = async () => {
     }
 
     if (!activeRefreshPromise) {
-        activeRefreshPromise = axios
-            .post(`${API_URL}/auth/refresh`, { refreshToken })
+        activeRefreshPromise = apiV1
+            .post("/auth/refresh", { refreshToken })
             .then(({ data }) => {
                 tokenStorage.setAccessToken(data.accessToken);
                 tokenStorage.setRefreshToken(data.refreshToken);
