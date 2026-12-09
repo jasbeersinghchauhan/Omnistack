@@ -14,16 +14,48 @@ export const tokenStorage = {
     setAccessToken: (token) => {
         inMemoryAccessToken = token;
     },
-    getRefreshToken: () => localStorage.getItem("refreshToken"),
+    getRefreshToken: () => sessionStorage.getItem("refreshToken"),
     setRefreshToken: (token) => {
-        if (token) localStorage.setItem("refreshToken", token);
-        else localStorage.removeItem("refreshToken");
+        if (token) sessionStorage.setItem("refreshToken", token);
+        else sessionStorage.removeItem("refreshToken");
+    },
+    getUser: () => {
+        const saved = sessionStorage.getItem("user");
+        return saved ? JSON.parse(saved) : null;
+    },
+    setUser: (user) => {
+        if (user) sessionStorage.setItem("user", JSON.stringify(user));
+        else sessionStorage.removeItem("user");
     },
     clear: () => {
         inMemoryAccessToken = null;
-        localStorage.removeItem("refreshToken");
-        localStorage.removeItem("user");
+        sessionStorage.removeItem("refreshToken");
+        sessionStorage.removeItem("user");
     },
+};
+
+let activeRefreshPromise = null;
+
+export const refreshSessionOnce = async () => {
+    const refreshToken = tokenStorage.getRefreshToken();
+    if (!refreshToken) {
+        throw new Error("No refresh token available");
+    }
+
+    if (!activeRefreshPromise) {
+        activeRefreshPromise = axios
+            .post(`${API_URL}/auth/refresh`, { refreshToken })
+            .then(({ data }) => {
+                tokenStorage.setAccessToken(data.accessToken);
+                tokenStorage.setRefreshToken(data.refreshToken);
+                return data;
+            })
+            .finally(() => {
+                activeRefreshPromise = null;
+            });
+    }
+
+    return activeRefreshPromise;
 };
 
 api.interceptors.request.use((config) => {
@@ -33,17 +65,6 @@ api.interceptors.request.use((config) => {
     }
     return config;
 });
-
-let isRefreshing = false;
-let failedQueue = [];
-
-const processQueue = (error, newToken = null) => {
-    failedQueue.forEach(({ resolve, reject }) => {
-        if (error) reject(error);
-        else resolve(newToken);
-    });
-    failedQueue = [];
-};
 
 api.interceptors.response.use(
     (response) => response,
@@ -55,40 +76,22 @@ api.interceptors.response.use(
             return Promise.reject(error);
         }
 
-        const refreshToken = tokenStorage.getRefreshToken();
-        if (!refreshToken) {
+        if (!tokenStorage.getRefreshToken()) {
             tokenStorage.clear();
             window.dispatchEvent(new Event("auth:logout"));
             return Promise.reject(error);
         }
 
-        if (isRefreshing) {
-            return new Promise((resolve, reject) => {
-                failedQueue.push({ resolve, reject });
-            }).then((newToken) => {
-                originalRequest.headers.Authorization = `Bearer ${newToken}`;
-                return api(originalRequest);
-            });
-        }
-
         originalRequest._retry = true;
-        isRefreshing = true;
 
         try {
-            const { data } = await axios.post(`${API_URL}/auth/refresh`, { refreshToken });
-            tokenStorage.setAccessToken(data.accessToken);
-            tokenStorage.setRefreshToken(data.refreshToken);
-
-            processQueue(null, data.accessToken);
-            originalRequest.headers.Authorization = `Bearer ${data.accessToken}`;
+            const { accessToken } = await refreshSessionOnce();
+            originalRequest.headers.Authorization = `Bearer ${accessToken}`;
             return api(originalRequest);
         } catch (refreshError) {
-            processQueue(refreshError, null);
             tokenStorage.clear();
             window.dispatchEvent(new Event("auth:logout"));
             return Promise.reject(refreshError);
-        } finally {
-            isRefreshing = false;
         }
     }
 );

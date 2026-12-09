@@ -1,13 +1,10 @@
 import { useEffect, useState, useCallback } from "react";
 import { authApi } from "../api/auth.api";
-import { tokenStorage } from "../api/axios";
-import { AuthContext } from "./useAuth.js";
+import { tokenStorage, refreshSessionOnce } from "../api/axios";
+import { AuthContext } from "./useAuth";
 
 export function AuthProvider({ children }) {
-    const [user, setUser] = useState(() => {
-        const saved = localStorage.getItem("user");
-        return saved ? JSON.parse(saved) : null;
-    });
+    const [user, setUser] = useState(() => tokenStorage.getUser());
     const [loading, setLoading] = useState(() => Boolean(tokenStorage.getRefreshToken()));
 
     const clearSession = useCallback(() => {
@@ -16,21 +13,21 @@ export function AuthProvider({ children }) {
     }, []);
 
     useEffect(() => {
-        const refreshToken = tokenStorage.getRefreshToken();
-        if (!refreshToken) return;
+        if (!tokenStorage.getRefreshToken()) return;
 
-        authApi
-            .refresh(refreshToken)
-            .then(({ accessToken, refreshToken: nextRefresh }) => {
-                tokenStorage.setAccessToken(accessToken);
-                tokenStorage.setRefreshToken(nextRefresh);
-            })
+        let active = true;
+
+        refreshSessionOnce()
             .catch(() => {
-                clearSession();
+                if (active) clearSession();
             })
             .finally(() => {
-                setLoading(false);
+                if (active) setLoading(false);
             });
+
+        return () => {
+            active = false;
+        };
     }, [clearSession]);
 
     useEffect(() => {
@@ -42,19 +39,15 @@ export function AuthProvider({ children }) {
         const data = await authApi.login({ email, password });
         tokenStorage.setAccessToken(data.accessToken);
         tokenStorage.setRefreshToken(data.refreshToken);
-        localStorage.setItem("user", JSON.stringify(data.user));
+        tokenStorage.setUser(data.user);
         setUser(data.user);
         return data.user;
     };
 
     const promoteToSeller = async () => {
-        const refreshToken = tokenStorage.getRefreshToken();
-        if (refreshToken) {
+        if (tokenStorage.getRefreshToken()) {
             try {
-                const { accessToken, refreshToken: nextRefresh } =
-                    await authApi.refresh(refreshToken);
-                tokenStorage.setAccessToken(accessToken);
-                tokenStorage.setRefreshToken(nextRefresh);
+                await refreshSessionOnce();
             } catch {
                 // Keep existing session if refresh fails
             }
@@ -62,7 +55,7 @@ export function AuthProvider({ children }) {
         setUser((prev) => {
             if (!prev || prev.role !== "customer") return prev;
             const updated = { ...prev, role: "seller" };
-            localStorage.setItem("user", JSON.stringify(updated));
+            tokenStorage.setUser(updated);
             return updated;
         });
     };
