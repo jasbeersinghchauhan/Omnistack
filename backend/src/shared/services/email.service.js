@@ -1,15 +1,12 @@
 import nodemailer from "nodemailer";
+import Transport from "nodemailer-brevo-transport";
 
-export const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS,
-    },
-});
+export const transporter = nodemailer.createTransport(
+    new Transport({ apiKey: process.env.BREVO_API_KEY })
+);
 
 export async function sendVerificationEmail(to, username, verificationUrl) {
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    if (!process.env.EMAIL_USER || !process.env.BREVO_API_KEY) {
         throw new Error("Email configuration missing");
     }
 
@@ -65,7 +62,7 @@ export async function sendVerificationEmail(to, username, verificationUrl) {
 }
 
 export async function sendPasswordResetEmail(to, resetUrl) {
-    if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
+    if (!process.env.EMAIL_USER || !process.env.BREVO_API_KEY) {
         throw new Error("Email configuration missing");
     }
 
