@@ -13,6 +13,7 @@ import productsRoutes from "./modules/products/product.routes.js";
 import catalogRequestRoutes from "./modules/catalog-requests/catalogRequest.routes.js";
 import sellerRoutes from "./modules/sellers/seller.routes.js";
 import inventoryRoutes from "./modules/inventory/inventory.routes.js";
+import discoveryRoutes from "./modules/discovery/discovery.routes.js";
 import globalErrorHandler from "./shared/middlewares/error.middleware.js";
 
 const app = express();
@@ -37,6 +38,7 @@ app.use("/api/v1/products", productsRoutes);
 app.use("/api/v1/catalog-requests", catalogRequestRoutes);
 app.use("/api/v1/sellers", sellerRoutes);
 app.use("/api/v1/inventory", inventoryRoutes);
+app.use("/api/v1/discovery", discoveryRoutes);
 
 app.use((req, res) => {
     return res.status(404).json({
