@@ -78,10 +78,10 @@ export const searchNearbyInventory = async (params) => {
 
     const orderByClause =
         params.sortBy === "distance" && params.lat !== null
-            ? "distance_meters ASC NULLS LAST, effective_ics DESC, sp.price ASC"
+            ? "distance_meters ASC NULLS LAST, effective_ics DESC, price ASC"
             : params.sortBy === "price_asc"
-                ? "sp.price ASC, effective_ics DESC, distance_meters ASC NULLS LAST"
-                : "effective_ics DESC, distance_meters ASC NULLS LAST, sp.price ASC";
+                ? "price ASC, effective_ics DESC, distance_meters ASC NULLS LAST"
+                : "effective_ics DESC, distance_meters ASC NULLS LAST, price ASC";
 
     const rows = await query(
         `WITH scored_listings AS (
@@ -91,7 +91,7 @@ export const searchNearbyInventory = async (params) => {
                 sp.currency_code,
                 sp.stock_quantity,
                 sp.last_verified_at,
-                ROUND(EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - sp.last_verified_at)) / 3600.0, 1) AS age_hours,
+                ROUND((EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - sp.last_verified_at)) / 3600.0)::NUMERIC, 1) AS age_hours,
                 ${SQL_EFFECTIVE_ICS_EXPR} AS effective_ics,
                 ${SQL_FRESHNESS_PCT_EXPR} AS freshness_pct,
 

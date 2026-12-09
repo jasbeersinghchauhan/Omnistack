@@ -41,13 +41,13 @@ export const SQL_EFFECTIVE_ICS_EXPR = `
 
 export const SQL_FRESHNESS_PCT_EXPR = `
     ROUND(
-        100.0 * EXP(
+        (100.0 * EXP(
             -LN(2) * POWER(
                 GREATEST(0, EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - sp.last_verified_at)) / 3600.0)
                 / GREATEST(0.1, c.decay_half_life_hours),
                 1.5
             )
-        ),
+        ))::NUMERIC,
         1
     )
 `;
