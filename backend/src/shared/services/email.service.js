@@ -29,9 +29,9 @@ export async function sendVerificationEmail(to, username, verificationUrl) {
 
     try {
         const info = await transporter.sendMail({
-            from: `"Quickfind" <${process.env.EMAIL_USER}>`,
+            from: `"Omnistock" <${process.env.EMAIL_USER}>`,
             to,
-            subject: "Verify your Quickfind Account",
+            subject: "Verify your Omnistock Account",
             text: `Hello ${username}, verify your email: ${verificationUrl}`,
             html: `
                 <div style="background:#fef2f2; padding:20px 0; font-family:Arial, Helvetica, sans-serif; color:#450a0a;">
@@ -39,7 +39,7 @@ export async function sendVerificationEmail(to, username, verificationUrl) {
                         <tr>
                         <td style="padding:30px; text-align:center;">
                             <h2 style="margin:0 0 15px; color:#450a0a;">
-                            Verify your Quickfind email
+                            Verify your Omnistock email
                             </h2>
 
                             <p style="font-size:15px; line-height:1.5; margin:0 0 20px;">
@@ -86,9 +86,9 @@ export async function sendPasswordResetEmail(to, resetUrl) {
 
     try {
         const info = await transporter.sendMail({
-            from: `"Quickfind" <${process.env.EMAIL_USER}>`,
+            from: `"Omnistock" <${process.env.EMAIL_USER}>`,
             to,
-            subject: "Reset your Quickfind Password",
+            subject: "Reset your Omnistock Password",
             text: `Click the following link to reset your password: ${resetUrl}`,
             html: `
                 <div style="background:#fef2f2; padding:20px 0; font-family:Arial, Helvetica, sans-serif; color:#450a0a;">
@@ -97,7 +97,7 @@ export async function sendPasswordResetEmail(to, resetUrl) {
                         <td style="padding:30px; text-align:center;">
                             <h2 style="margin:0 0 15px; color:#450a0a;">Password Reset Request</h2>
                             <p style="font-size:15px; line-height:1.5; margin:0 0 20px;">
-                                We received a request to reset your Quickfind password. Click the button below to choose a new one.
+                                We received a request to reset your Omnistock password. Click the button below to choose a new one.
                             </p>
                             <a href="${resetUrl}" style="display:inline-block; padding:12px 24px; background:#dc2626; color:#ffffff; text-decoration:none; font-weight:bold; border-radius:6px;">
                                 Reset Password

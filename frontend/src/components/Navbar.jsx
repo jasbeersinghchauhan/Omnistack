@@ -19,7 +19,7 @@ export default function Navbar() {
                         <MapPin className="size-4" />
                     </span>
                     <span className="tracking-tight text-red-950">
-                        Quick<span className="text-red-600">find</span>
+                        Omni<span className="text-red-600">Stock</span>
                     </span>
                 </Link>
 

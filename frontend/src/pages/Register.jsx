@@ -29,7 +29,7 @@ export default function Register() {
         "w-full rounded-lg border border-red-200 bg-white px-3.5 py-2.5 text-sm text-red-950 placeholder-red-300 outline-none focus:border-red-600 focus:ring-2 focus:ring-red-600/15";
 
     return (
-        <AuthLayout title="Create an account" subtitle="Find real-time local store stock">
+        <AuthLayout title="Create an account" subtitle="Join OmniStock for real-time local store stock">
             {state.error && (
                 <div className="mb-4 flex items-center gap-2 rounded-lg border border-red-700 bg-red-600 px-3.5 py-2.5 text-sm text-white">
                     <AlertCircle className="size-4 shrink-0" />
